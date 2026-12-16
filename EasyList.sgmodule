@@ -1,0 +1,4 @@
+#!name=EasyList + EasyList China
+#!desc=每日更新广告域名，全局生效，无需 MITM。仅包含整域规则。
+[Rule]
+DOMAIN-SET,https://raw.githubusercontent.com/burgess/surge-easylist/main/domains.txt,REJECT,update-interval=86400
