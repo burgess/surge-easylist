@@ -1,23 +1,18 @@
-# Surge · EasyList + EasyList China
+# Surge 去广告
 
-在 Surge 的「模块」中选择从 URL 安装，粘贴下方地址并启用。在规则模式下使用，无需 MITM。
+在 Surge 模块中从 URL 安装并启用，使用规则模式。之前使用增强版的用户请移除旧订阅，原地址用户刷新模块即可。
 
 ```
 https://raw.githubusercontent.com/burgess/surge-easylist/main/EasyList.sgmodule
 ```
 
-GitHub Actions 每天北京时间 04:23 计划运行，实际启动可能延迟。仅在域名变化时提交。Surge 每 86400 秒检查远程域名集。也可以在 Actions → Update EasyList 手动运行。首次使用请确认 Surge 能下载 raw.githubusercontent.com 的资源。
+取自 VidKap 1.0.16 索引的 18 个公开上游，每天北京时间 04:23 计划运行，Surge 每 24 小时检查资源。所有地区列表一起处理，和 App 按地区或语言选择的效果可能不同。Actions 可手动启动。构建失败时不提交。
 
-只转换无附加条件的整域规则，包含子域。跳过路径、第三方、资源类型及页面元素隐藏规则。排除可识别的显式例外主机和相关父子域，无法完整还原浏览器白名单。规则影响所有经 Surge 处理的应用和主页面访问，可能误拦。遇到异常先关闭模块排查。仓库所有者可在 allow.txt 每行写一个需排除的域名并手动运行更新。公开仓库中请勿填写私有域名。
+- domains.txt 包含无附加条件的整域规则，影响所有经过 Surge 的应用。
+- paths.list 包含固定主机及字面路径前缀，匹配 HTTP 引擎可见的 URL。HTTPS 需要用户单独配置对应主机的 MITM，模块不启用解密。不要为了去广告解密所有网站。
+- 不转换 CSS、弹窗脚本、资源类型、第三方限制、通配路径等。只保留可识别的整域放行，忽略局部例外，可能误拦正常播放和跳转。遇到异常先停用模块对比。可在 allow.txt 每行添加一个公开域名并重新构建，请勿提交私密信息。
+- 本地执行 python3 -m unittest 和 python3 build.py，需要 curl。使用 [Public Suffix List](https://publicsuffix.org/) 检查共享后缀。
 
-本地使用 Python 3 和 curl，执行 `python3 -m unittest && python3 build.py`。检查上游标题、条目数量、公共后缀及常用站点，条目数变化超过 20% 时停止发布。失败时保留上一版。
+## 来源及许可
 
-## 数据来源和许可
-
-domains.txt 由 The EasyList authors (https://easylist.to/) 的 [EasyList](https://easylist.to/easylist/easylist.txt) 和 [EasyList China](https://easylist-downloads.adblockplus.org/easylistchina.txt) 筛选、去重并转换为 Surge DOMAIN-SET，按 [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) 共享，见[上游许可](https://easylist.to/pages/licence.html)。构建时使用 [Public Suffix List](https://publicsuffix.org/) 校验。
-
-## 增强版（与标准版二选一）
-
-https://raw.githubusercontent.com/burgess/surge-easylist/main/EasyList-Enhanced.sgmodule
-
-enhanced.txt 同样仅转换无条件整域拦截，保留可识别的 @@||域名^ 整域放行及 allow.txt，但忽略路径、站点和资源类型限定的放行例外，可能影响登录、播放、跳转等功能。遇到误拦请停用增强版，切回标准版。两个版本均不隐藏网页元素。
+[sources.json](sources.json) 列出各列表作者项目、订阅与许可链接。输出按来源分段，每段由对应列表筛选、转换、去重和合并，采用各自的许可。The EasyList authors (https://easylist.to/)、The ABPindo authors、Liste FR 和 Liste AR 使用 [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/)。RU AdList 为 CC BY 3.0，YousList 为 CC BY 4.0，AdGuard 和 ABPVN 按 GPLv3，EasyList Thailand 按 Apache 2.0。转换源码 build.py 按 GPLv3 提供。

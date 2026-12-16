@@ -1,69 +1,101 @@
-import re
-import subprocess
+import json, re, subprocess
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-SOURCES = {
-    "EasyList": ("https://easylist.to/easylist/easylist.txt", 30000),
-    "EasyList China": ("https://easylist-downloads.adblockplus.org/easylistchina.txt", 2500),
-}
+SOURCES = json.loads(Path("sources.json").read_text())
 HOST = r"(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}"
 BLOCK = re.compile(r"\|\|("+HOST+r")\^")
-EXCEPTION = re.compile(r"@@(?:\|\||\|?https?://)(?:\*\.)?("+HOST+r")(?=[$^/:?]|$)")
+PATH = re.compile(r"\|\|("+HOST+r")(/[a-z0-9_./?=&%+~:-]+)")
 CHECK = "apple.com www.baidu.com www.google.com www.youtube.com github.com raw.githubusercontent.com www.bilibili.com qq.com www.taobao.com".split()
 
 def suffixes(host):
     parts = host.split(".")
     return {".".join(parts[i:]) for i in range(len(parts)-1)}
 
-def convert(lists, protected, enhanced=False):
-    hosts, exceptions = set(), set(protected)
-    for name, (lines, minimum) in lists.items():
-        found = set()
-        for line in lines:
-            line = line.strip().lower()
-            match = BLOCK.fullmatch(line)
-            if match and len(match[1]) <= 253:
-                found.add(match[1])
-            allow = EXCEPTION.match(line)
-            # Enhanced keeps unconditional host exceptions, but cannot express path/site exceptions.
-            if allow and (not enhanced or BLOCK.fullmatch(line[2:])):
-                exceptions.add(allow[1])
-        print(name, len(found))
-        if len(found) < minimum:
-            raise ValueError("Too few domains in " + name)
-        hosts.update(found)
-    parents = set()
-    for host in exceptions:
-        parents.update(suffixes(host))
-    safe = {h for h in hosts - parents if not suffixes(h) & exceptions}
-    return sorted(h for h in safe if not (suffixes(h)-{h}) & safe)
-
 def fetch(url):
     return subprocess.check_output(["curl","-fsSL","--proto","=https","--retry","3",
                                     "--max-time","90",url]).decode("utf-8-sig").splitlines()
 
+def source(item):
+    lines = fetch(item["source"])
+    if len(lines)<100 or "Adblock" not in lines[0]:
+        raise ValueError(item["id"])
+    return lines
+
+def convert(lists, protected):
+    blocked, paths, exceptions = {}, {}, set(protected)
+    for name, lines in lists.items():
+        count = 0
+        for line in lines:
+            s = line.strip().lower()
+            if s.startswith('@@'):
+                allow = BLOCK.fullmatch(s[2:])
+                if allow:
+                    exceptions.add(allow[1])
+                continue
+            m = BLOCK.fullmatch(s)
+            if m and len(m[1])<=253:
+                blocked.setdefault(m[1],name)
+                count += 1
+            p = PATH.fullmatch(s)
+            if p and len(p[1])<=253 and 2<len(p[2])<=250:
+                paths.setdefault(p.groups(),name)
+        print(name,count)
+        if count < {"easylist":30000,"zh":2500}.get(name,0):
+            raise ValueError(name)
+    parents = set()
+    for h in exceptions:
+        parents.update(suffixes(h))
+    safe = {h for h in blocked if h not in parents and not suffixes(h)&exceptions}
+    hosts = {h:blocked[h] for h in sorted(safe) if not (suffixes(h)-{h})&safe}
+    paths = {(h,p):paths[h,p] for h,p in sorted(paths)
+             if h not in parents and not suffixes(h)&exceptions and not suffixes(h)&safe}
+    return hosts,paths
+
+def patterns(entries):
+    # Quote only regex metacharacters permitted by PATH. No user-supplied regex.
+    prefix = r'(?i)^https?://(?:[a-z0-9-]+\.)*(?:'
+    group = []
+    for host,path in entries:
+        fragment = host.replace('.',r'\.')+r'(?::[0-9]+)?'+re.sub(r'([.?+])',r'\\\1',path)
+        if sum(map(len,group))+len(fragment)>1700:
+            yield prefix+'|'.join(group)+')'
+            group = []
+        group.append(fragment)
+    if group:
+        yield prefix+'|'.join(group)+')'
+
+def outputs(hosts, paths):
+    domains, urls = [], []
+    for item in SOURCES:
+        key = item['id']
+        header = "# " + item['title'] + " | " + item['source'] + " | " + item['license']
+        domains.append(header)
+        urls.append(header)
+        domains.extend('.'+h for h,k in hosts.items() if k==key)
+        for pattern in patterns(pair for pair,k in paths.items() if k==key):
+            re.compile(pattern)
+            urls.append('URL-REGEX,'+pattern)
+    for name, rows in [('domains.txt',domains),('paths.list',urls)]:
+        path = Path(name)
+        old = len(path.read_text().splitlines()) if path.exists() else 0
+        if old and not 0.8*old <= len(rows) <= 1.2*old:
+            raise ValueError("Unexpected size: "+name)
+        path.write_text("# Converted from upstream lists. Attribution and licenses: https://github.com/burgess/surge-easylist\n"+'\n'.join(rows)+'\n')
+
 if __name__ == "__main__":
-    lists = {}
-    for name,(url,minimum) in SOURCES.items():
-        lines = fetch(url)
-        if not lines[0].startswith("[Adblock Plus") or "! Title: "+name not in lines[:15]:
-            raise ValueError("Unexpected response for "+name)
-        lists[name] = (lines,minimum)
+    with ThreadPoolExecutor(5) as pool:
+        lists = dict(zip([s["id"] for s in SOURCES],pool.map(source,SOURCES)))
+    hosts,paths = convert(lists,Path("allow.txt").read_text().split())
     psl = set(fetch("https://publicsuffix.org/list/public_suffix_list.dat"))
     if not {"com","co.uk","github.io"} <= psl:
         raise ValueError("Invalid public suffix list")
-    protected = set(Path("allow.txt").read_text().split())
-    for enhanced, filename in [(False, "domains.txt"), (True, "enhanced.txt")]:
-        hosts = convert(lists,protected,enhanced)
-        if any(h in psl or "*."+h.split(".",1)[1] in psl for h in hosts):
-            raise ValueError("Public suffix in output")
-        if any(suffixes(h) & set_hosts for set_hosts in [set(hosts)] for h in CHECK):
-            raise ValueError("Unexpected match")
-        path = Path(filename)
-        old = path.read_text().count("\n.") if path.exists() else 0
-        if len(hosts)<35000 or (old and not 0.8*old <= len(hosts) <= 1.2*old):
-            raise ValueError("Unexpected output size")
-        print("Published domains",len(hosts))
-        path.write_text("# Adapted from EasyList and EasyList China by The EasyList authors (https://easylist.to/)\n"
-                        "# CC BY-SA 3.0 https://creativecommons.org/licenses/by-sa/3.0/\n"
-                        + "".join("."+h+"\n" for h in hosts))
+    for h in set(hosts)|{h for h,p in paths}:
+        if h in psl or "*."+h.split(".",1)[1] in psl:
+            print("Skipping public suffix",h)
+            hosts.pop(h,None)
+            paths = {pair:k for pair,k in paths.items() if pair[0]!=h}
+    if any(suffixes(h)&hosts.keys() for h in CHECK) or len(hosts)<50000 or len(paths)<1000:
+        raise ValueError("Unexpected match or size")
+    print("Domains",len(hosts),"URL paths",len(paths))
+    outputs(hosts,paths)

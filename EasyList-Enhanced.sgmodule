@@ -1,5 +1,0 @@
-#!name=EasyList + EasyList China 增强版
-#!category=去广告
-#!desc=忽略路径及站点限定的放行例外，可能导致误拦。与标准版二选一，无需 MITM。
-[Rule]
-DOMAIN-SET,https://raw.githubusercontent.com/burgess/surge-easylist/main/enhanced.txt,REJECT,update-interval=86400

@@ -1,0 +1,128 @@
+[
+  {
+    "id": "easylist",
+    "title": "EasyList",
+    "homepage": "https://easylist.to/",
+    "source": "https://easylist.to/easylist/easylist.txt",
+    "license": "https://easylist.to/pages/licence.html"
+  },
+  {
+    "id": "tr",
+    "title": "AdGuard Turkish filter",
+    "homepage": "https://github.com/AdguardTeam/AdGuardFilters",
+    "source": "https://filters.adtidy.org/extension/ublock/filters/13.txt",
+    "license": "https://github.com/AdguardTeam/AdguardFilters/blob/master/LICENSE"
+  },
+  {
+    "id": "de",
+    "title": "EasyList Germany",
+    "homepage": "https://easylist.to/",
+    "source": "https://easylist.to/easylistgermany/easylistgermany.txt",
+    "license": "https://easylist.to/pages/licence.html"
+  },
+  {
+    "id": "fr",
+    "title": "Liste FR",
+    "homepage": "https://forums.lanik.us/viewforum.php?f=91",
+    "source": "https://easylist-downloads.adblockplus.org/liste_fr.txt",
+    "license": "https://creativecommons.org/licenses/by-sa/3.0/"
+  },
+  {
+    "id": "it",
+    "title": "EasyList Italy",
+    "homepage": "https://easylist.to/",
+    "source": "https://easylist-downloads.adblockplus.org/easylistitaly.txt",
+    "license": "https://easylist.to/pages/licence.html"
+  },
+  {
+    "id": "es",
+    "title": "EasyList Spanish",
+    "homepage": "https://easylist.to/",
+    "source": "https://easylist-downloads.adblockplus.org/easylistspanish.txt",
+    "license": "https://easylist.to/pages/licence.html"
+  },
+  {
+    "id": "pt",
+    "title": "EasyList Portuguese",
+    "homepage": "https://easylist.to/",
+    "source": "https://easylist-downloads.adblockplus.org/easylistportuguese.txt",
+    "license": "https://easylist.to/pages/licence.html"
+  },
+  {
+    "id": "ru",
+    "title": "RU, UA, UZ, KZ",
+    "homepage": "https://forums.lanik.us/viewforum.php?f=102",
+    "source": "https://easylist-downloads.adblockplus.org/advblock.txt",
+    "license": "http://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+    "id": "uk",
+    "title": "AdGuard Ukrainian filter",
+    "homepage": "https://github.com/AdguardTeam/AdGuardFilters",
+    "source": "https://filters.adtidy.org/extension/ublock/filters/23.txt",
+    "license": "https://github.com/AdguardTeam/AdguardFilters/blob/master/LICENSE"
+  },
+  {
+    "id": "pl",
+    "title": "EasyList Polish",
+    "homepage": "https://easylist.to/",
+    "source": "https://easylist-downloads.adblockplus.org/easylistpolish.txt",
+    "license": "https://easylist.to/pages/licence.html"
+  },
+  {
+    "id": "zh",
+    "title": "EasyList China",
+    "homepage": "https://github.com/easylist/easylistchina/",
+    "source": "https://easylist-downloads.adblockplus.org/easylistchina.txt",
+    "license": "https://easylist.to/pages/licence.html"
+  },
+  {
+    "id": "ja",
+    "title": "AdGuard Japanese filter",
+    "homepage": "https://github.com/AdguardTeam/AdGuardFilters",
+    "source": "https://filters.adtidy.org/extension/ublock/filters/7.txt",
+    "license": "https://github.com/AdguardTeam/AdguardFilters/blob/master/LICENSE"
+  },
+  {
+    "id": "ko",
+    "title": "YousList",
+    "homepage": "https://github.com/yous/YousList",
+    "source": "https://raw.githubusercontent.com/yous/YousList/master/youslist.txt",
+    "license": "https://github.com/yous/YousList#license"
+  },
+  {
+    "id": "vi",
+    "title": "ABPVN List",
+    "homepage": "https://abpvn.com/",
+    "source": "https://raw.githubusercontent.com/abpvn/abpvn/master/filter/abpvn.txt",
+    "license": "https://github.com/abpvn/abpvn/blob/master/LICENSE"
+  },
+  {
+    "id": "id",
+    "title": "ABPindo",
+    "homepage": "https://github.com/ABPindo/indonesianadblockrules/",
+    "source": "https://raw.githubusercontent.com/ABPindo/indonesianadblockrules/master/subscriptions/abpindo.txt",
+    "license": "https://github.com/ABPindo/indonesianadblockrules/blob/master/LICENSE"
+  },
+  {
+    "id": "in",
+    "title": "IndianList",
+    "homepage": "https://easylist.to/",
+    "source": "https://easylist-downloads.adblockplus.org/indianlist.txt",
+    "license": "https://easylist.to/pages/licence.html"
+  },
+  {
+    "id": "ar",
+    "title": "Liste AR",
+    "homepage": "https://code.google.com/p/liste-ar-adblock/",
+    "source": "https://easylist-downloads.adblockplus.org/Liste_AR.txt",
+    "license": "https://creativecommons.org/licenses/by-sa/3.0/"
+  },
+  {
+    "id": "th",
+    "title": "EasyList Thailand",
+    "homepage": "https://easylist-thailand.github.io/",
+    "source": "https://raw.githubusercontent.com/easylist-thailand/easylist-thailand/master/subscription/easylist-thailand.txt",
+    "license": "https://github.com/easylist-thailand/easylist-thailand/blob/master/LICENSE"
+  }
+]

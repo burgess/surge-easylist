@@ -1,5 +1,6 @@
 #!name=EasyList + EasyList China
 #!category=去广告
-#!desc=每日更新广告域名，全局生效，无需 MITM。仅包含整域规则。
+#!desc=每日更新 VidKap 同源的 18 份列表。全局域名过滤，HTTPS 路径匹配需自行对指定站点开启 MITM。
 [Rule]
 DOMAIN-SET,https://raw.githubusercontent.com/burgess/surge-easylist/main/domains.txt,REJECT,update-interval=86400
+RULE-SET,https://raw.githubusercontent.com/burgess/surge-easylist/main/paths.list,REJECT,update-interval=86400

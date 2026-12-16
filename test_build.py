@@ -1,18 +1,22 @@
-import unittest
-from build import convert
+import re,unittest
+from build import convert,patterns
 
 class TestRules(unittest.TestCase):
     def test_filters(self):
-        lines = ['||ads.example.org^','||img.ads.example.org^','||a.com^$third-party',
-                 '||b.com/path','||c.com^','@@||cdn.c.com/file','||d.com^',
-                 '||e.net^$image','##.ad','||127.0.0.1^','||*.example.net^']
-        self.assertEqual(convert({'test':(lines,0)}, {'d.com'}), ['ads.example.org'])
+        rules = ['||a.com^','@@||a.com/file','||b.com^','@@||b.com^',
+                 '||c.com^$third-party','||d.com^','||f.com^','@@||sub.f.com^',
+                 '||ad.a.com^','||test.org/js/a.js?x=','||test.org/ad/$image',
+                 '||test.org^$domain=abc.com','||test.org/foo*bar','##.ads']
+        hosts, paths = convert({'test':rules}, {'d.com'})
+        self.assertEqual(list(hosts), ['a.com'])
+        self.assertEqual(list(paths), [('test.org','/js/a.js?x=')])
+        regex = re.compile(next(patterns(paths)))
+        for host in ['https://test.org','http://cdn.test.org:8080']:
+            self.assertTrue(regex.match(host+'/js/a.js?x=1'))
+            for tail in ['/js/axjs?x=','/js/a.js','/watch','/js/a.jsax=']:
+                self.assertFalse(regex.match(host+tail))
+        self.assertFalse(regex.match('https://nottest.org/js/a.js?x=1'))
 
     def test_truncated(self):
         with self.assertRaises(ValueError):
-            convert({'test':([],1)}, set())
-
-    def test_enhanced(self):
-        rules = ['||a.com^','@@||a.com/file','||b.com^','@@||b.com^',
-                 '||c.com^$third-party','||d.com^','||f.com^','@@||sub.f.com^']
-        self.assertEqual(convert({'test':(rules,0)}, {'d.com'}, True), ['a.com'])
+            convert({'easylist':[]},set())
