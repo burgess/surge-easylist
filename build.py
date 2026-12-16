@@ -65,6 +65,32 @@ def patterns(entries):
     if group:
         yield prefix+'|'.join(group)+')'
 
+def path_hosts(rows):
+    """Derive the gate from the published regex branches, preserving subdomains."""
+    names = set()
+    for row in rows:
+        if row.startswith('#'):
+            continue
+        if not row.startswith('URL-REGEX,'):
+            raise ValueError('Unexpected path rule')
+        branches = row.split('*(?:',1)[1][:-1].split('|')
+        for branch in branches:
+            host, delimiter, _ = branch.partition('(?::[0-9]+)?/')
+            host = host.replace(r'\.', '.')
+            if not delimiter or not re.fullmatch(HOST,host):
+                raise ValueError('Unrecognized host in path pattern')
+            names.add(host)
+    return names
+
+def write_gate(rows, expected):
+    names = path_hosts(rows)
+    if not names or names != expected:
+        raise ValueError('Path host coverage mismatch')
+    print('Path hosts',len(names))
+    Path('path-hosts.txt').write_text(
+        '# Derived from paths.list. Attribution and licenses: https://github.com/burgess/surge-easylist\n'
+        + ''.join('.'+name+'\n' for name in sorted(names)))
+
 def outputs(hosts, paths):
     domains, urls = [], []
     for item in SOURCES:
@@ -76,6 +102,7 @@ def outputs(hosts, paths):
         for pattern in patterns(pair for pair,k in paths.items() if k==key):
             re.compile(pattern)
             urls.append('URL-REGEX,'+pattern)
+    write_gate(urls, {h for h,p in paths})
     for name, rows in [('domains.txt',domains),('paths.list',urls)]:
         path = Path(name)
         old = len(path.read_text().splitlines()) if path.exists() else 0

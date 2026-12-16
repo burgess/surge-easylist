@@ -1,6 +1,6 @@
 from pathlib import Path
 import re,unittest
-from build import convert,patterns
+from build import convert,patterns,path_hosts
 
 class TestRules(unittest.TestCase):
     def test_filters(self):
@@ -33,19 +33,36 @@ class TestModule(unittest.TestCase):
         self.assertEqual(mod.split("[MITM]")[1].split("[Body Rewrite]")[0].strip(),
                          "hostname = %APPEND% "+", ".join("{{{"+name+"}}}" for name in names))
         self.assertNotIn("script-path",mod)
-        for name in ("domains.txt","paths.list"):
-            self.assertIn("/main/"+name+",REJECT,update-interval=86400",mod)
+        root="https://raw.githubusercontent.com/burgess/surge-easylist/main/"
+        self.assertIn(f"DOMAIN-SET,{root}domains.txt,REJECT,update-interval=86400",mod)
+        self.assertIn(f"AND,((DOMAIN-SET,{root}path-hosts.txt,update-interval=86400),(RULE-SET,{root}paths.list,update-interval=86400)),REJECT",mod)
         self.assertIn("display:none!important",mod)
-        self.assertEqual(mod.count("http-response "),5)
+        self.assertEqual(mod.count("http-response "),1)
+        _,url,*pairs=mod.split("[Body Rewrite]")[1].split()
+        self.assertEqual(len(pairs),10)
+        for name in ['/', '/archive/1.html?x=foo.png', '/player.php', '/view?id=5']:
+            self.assertTrue(re.match(url,'https://example.org'+name))
+        for ext in ['ts','m3u8','woff2','m4s','mp4','heic','mov','flac','wasm']:
+            self.assertFalse(re.match(url,'https://example.org/file.'+ext+'?v=3'))
+
+    def test_gate_coverage(self):
+        rows=Path("paths.list").read_text().splitlines()
+        entries=Path("path-hosts.txt").read_text().splitlines()
+        self.assertEqual([line for line in entries if not line.startswith("#")],
+                         ["."+h for h in sorted(path_hosts(rows))])
+        pairs=[("example.org","/ad.js"),("example.org","/track"),("ad.test.org","/b?x")]
+        self.assertEqual(path_hosts(["URL-REGEX,"+r for r in patterns(pairs)]),
+                         {"example.org","ad.test.org"})
 
     def test_native_player_fallback(self):
         mod=Path("EasyList.sgmodule").read_text()
         def rewrite(html):
             for line in mod.splitlines():
                 if line.startswith('http-response ') and 'el_disabled_' in line:
-                    _,url,pattern,replacement=line.split()
+                    _,url,*pairs=line.split()
                     self.assertTrue(re.match(url,'https://example.org/watch.html'))
-                    html=re.sub(pattern,replacement.replace('$1',r'\g<1>'),html)
+                    for pattern,replacement in zip(pairs[::2],pairs[1::2]):
+                        html=re.sub(pattern,replacement.replace('$1',r'\g<1>'),html)
             return html
         player = """<div class="dplayer defplay" data-config='{"live":false,"pre_ads":[{}],"post_ads":[],"pause_ads":[],"ssp_ads":{},"video":{"url":"movie"}}'>"""
         clean = rewrite(player)
