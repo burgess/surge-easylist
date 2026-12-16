@@ -1,0 +1,6 @@
+#!name=EasyList + EasyList China
+#!category=去广告
+#!desc=自动追加同时有 CSS 与路径规则的精确主机，启用 MITM 后将解密这些主机的 HTTPS 流量。已筛除部分敏感站点。
+[Rule]
+DOMAIN-SET,https://raw.githubusercontent.com/burgess/surge-easylist/main/domains.txt,REJECT,update-interval=86400
+RULE-SET,https://raw.githubusercontent.com/burgess/surge-easylist/main/paths.list,REJECT,update-interval=86400

@@ -100,4 +100,5 @@ if __name__ == "__main__":
     print("Domains",len(hosts),"URL paths",len(paths))
     outputs(hosts,paths)
     from cosmetic import write_css
-    write_css(lists)
+    from module_builder import write_module
+    write_module(write_css(lists),paths,hosts,psl)

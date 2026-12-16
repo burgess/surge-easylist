@@ -15,7 +15,7 @@ jobs:
       - run: python3 -m unittest && python3 build.py && node test_css.js
       - name: Publish domains and paths
         run: |
-          git add domains.txt paths.list cosmetic.js
+          git add domains.txt paths.list cosmetic.js EasyList.sgmodule
           if ! git diff --cached --quiet; then
             git config user.name 'github-actions[bot]'
             git config user.email '41898282+github-actions[bot]@users.noreply.github.com'

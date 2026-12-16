@@ -13,13 +13,14 @@ https://raw.githubusercontent.com/burgess/surge-easylist/main/EasyList.sgmodule
 - 不转换复杂 CSS、弹窗脚本、资源类型、第三方限制、通配路径等。只保留可识别的整域放行，忽略局部例外，可能误拦正常播放和跳转。遇到异常先停用模块对比。可在 allow.txt 每行添加一个公开域名并重新构建，请勿提交私密信息。
 - 本地执行 python3 -m unittest 和 python3 build.py，需要 curl。使用 [Public Suffix List](https://publicsuffix.org/) 检查共享后缀。
 
-## CSS 广告隐藏（按站点启用）
+## 自动匹配 HTTPS 和 CSS
 
-1. 更新模块并开启 Surge 脚本功能。编辑模块参数 css_hosts，填实际网页主机正则，不含协议和路径。比如 www[.]example[.]com，多个主机用 | 分隔。默认 css[.]invalid 不匹配真实网站。不要填全站通配。
-2. 对 HTTPS 网页，在 Surge 中配置并信任本机 MITM 证书，开启 MITM，仅将需要处理的网页主机加入主机名，例如 www.example.com。HTTP 不需要 HTTPS 解密。参数仅在本机保存，无需在仓库写入网址。
-3. 重新加载页面。检查脚本是否命中，若已有其他响应脚本匹配同一 URL，Surge 只运行首个。页面异常时改回默认参数并移除为此新增的 MITM 主机。
+更新模块并开启 Surge 脚本。HTTPS 还需要自行启用 MITM 并信任本机证书。无需再填写 css_hosts。若已开启 MITM，更新并启用此模块会直接扩大解密范围。请在安装或更新前查看 EasyList.sgmodule 的 [MITM] 部分。
 
-cosmetic.js 每日生成，按站点合并通用和限定选择器，处理部分排除规则。脚本能读取匹配页面的明文，不记录或上传内容。不要对账户、支付等敏感站点启用。脚本会缓冲匹配响应，限制 2 MiB，适用于 UTF-8 HTML，通用样式约增加 400 KB。网页 CSP 可能禁止内联样式，本模块不会修改 CSP。不能保证隐藏 iframe、动态广告或所有空白。CSS 只改变显示，不阻止下载。脚本测试需 Node.js，运行 node test_css.js。
+- 用 %APPEND% 追加同时有站点专用 CSS 隐藏规则和 URL 路径规则的精确主机。无全站通配，不推断 www 或其他子域。所有脚本按相同名单分组。已有的 MITM 设置、其他模块和手动添加的域名不会被移除。
+- 根据关键词、mitm-exclude.txt 和 allow.txt 排除可识别的敏感主机。筛选可能漏掉敏感网站，也可能漏拦广告。名单随上游每日变化，模块更新后新名单生效。单次新增超出上版 5%（至少 50 个）时暂停发布。
+- MITM 可解密匹配主机的全部 HTTPS 请求，包括登录、表单和 Cookie，范围不限于广告。证书绑定可能导致连接失败。可在主配置的 MITM 列表开头用减号排除主机，或停用模块。不要在公开仓库提交私有网址。
+- 脚本可读取匹配网站的明文，当前实现不记录或上传网页内容。仅向符合条件的 UTF-8 HTML 注入 CSS。响应上限 2 MiB，通用 CSS 约 400 KB。网页 CSP、其他优先匹配的响应脚本可能阻止注入。CSS 不阻止资源下载。测试命令为 node test_css.js。
 
 ## 来源及许可
 

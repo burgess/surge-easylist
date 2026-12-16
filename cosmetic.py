@@ -50,3 +50,4 @@ def write_css(lists):
     data=json.dumps(rules,sort_keys=True,separators=(',',':'))
     template=Path('inject.js').read_text()
     Path('cosmetic.js').write_text(template.replace('/*DATA*/{}',data))
+    return rules

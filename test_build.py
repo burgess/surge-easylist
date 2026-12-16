@@ -31,3 +31,21 @@ class TestCosmetic(unittest.TestCase):
         self.assertEqual(data['site.org']['except'],['.ad','.sponsor'])
         self.assertEqual(data['site.org']['hide'],['.wrapper > .ad-box'])
         self.assertEqual(data['site.org']['skip'],['generichide'])
+
+class TestModule(unittest.TestCase):
+    def test_exact_intersection(self):
+        from module_builder import selected,render
+        candidates = ['video.example.org','www.paypal.com','mail.qq.com','github.com',
+                      'secure.test.org','bank.test.org','health.org','d.gov.uk','example.net',
+                      'test.cn','www.sensitive.org','news.org','skip.org','blocked.org']
+        css={h:{'hide':['.ad']} for h in candidates if h!='news.org'}
+        css['skip.org']['skip']=['elemhide']
+        paths=[(h,'/ads') for h in candidates if h!='test.cn']
+        picked=selected(css,paths,{'blocked.org'},{'example.net'},{'sensitive.org'})
+        self.assertEqual(picked,{'video.example.org'})
+        text=render('',picked)
+        self.assertIn('hostname = %APPEND% video.example.org\n',text)
+        expr=re.compile(text.split('pattern=')[1].split(',')[0])
+        self.assertTrue(expr.match('https://video.example.org/watch'))
+        for h in ['video.example.org.evil.com','videoXexample.org','account.video.example.org']:
+            self.assertFalse(expr.match('https://'+h+'/watch'))
