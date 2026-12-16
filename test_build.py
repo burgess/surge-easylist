@@ -31,7 +31,7 @@ class TestModule(unittest.TestCase):
         names = ["host_%02d"%i for i in range(1,21)]
         self.assertEqual(args,[name+":off.invalid" for name in names])
         self.assertEqual(mod.split("[MITM]")[1].split("[Body Rewrite]")[0].strip(),
-                         "hostname = %APPEND% "+", ".join("{{{"+name+"}}}" for name in names))
+                         "hostname = %APPEND% "+", ".join(prefix+"{{{"+name+"}}}" for name in names for prefix in ("","*.")))
         self.assertNotIn("script-path",mod)
         root="https://raw.githubusercontent.com/burgess/surge-easylist/main/"
         self.assertIn(f"DOMAIN-SET,{root}domains.txt,REJECT,update-interval=86400",mod)
@@ -71,3 +71,16 @@ class TestModule(unittest.TestCase):
         self.assertEqual(rewrite(clean),clean)
         for item in (player.replace("false","true"),player.replace("dplayer","gallery"),player.replace('"video"', '"other"')):
             self.assertEqual(rewrite(item),item)
+
+    def test_mitm_suffix(self):
+        from fnmatch import fnmatchcase
+        hosts = Path("EasyList.sgmodule").read_text().split("hostname = %APPEND% ")[1].splitlines()[0]
+        for i in range(1,21):
+            value = {1:"example.org", 20:"www.example.net"}.get(i,"off.invalid")
+            hosts = hosts.replace("{{{host_%02d}}}"%i,value)
+        def matches(host):
+            return any(fnmatchcase(host,pattern) for pattern in hosts.split(", "))
+        for host in ["example.org","www.example.org","a.b.example.org","www.example.net","m.www.example.net"]:
+            self.assertTrue(matches(host))
+        for host in ["notexample.org","example.org.other.com","example.net","other.example.net"]:
+            self.assertFalse(matches(host))

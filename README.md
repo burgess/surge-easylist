@@ -6,14 +6,14 @@
 https://raw.githubusercontent.com/burgess/surge-easylist/main/EasyList.sgmodule
 ```
 
-## V6.3
+## V6.4
 
 保留 EasyList、EasyList China 等 18 个上游的域名和路径过滤。GitHub Actions 每天北京时间 04:23 计划运行，同步更新 domains.txt、path-hosts.txt 和 paths.list。Surge 每 24 小时检查这三项资源。原订阅地址不变，升级时请刷新模块本身。
 
 - path-hosts.txt 仅用于路径预筛选，不会拦截整个域名，也不会加入解密列表。域名或其子域命中后才检查 URL 路径。首次升级请确认三项远程资源均成功下载。若路径规则不生效，先检查两份路径资源是否同步。
 - 五组原生替换共用一次 URL 匹配，保留处理顺序，额外跳过部分图片、音视频和安装包扩展名。
-- 不使用 JavaScript，不生成自动 MITM 名单。保留 20 个自定义参数，统一为 host_01 至 host_20。每行填一个主机名，例如 www.example.com，不要填协议、路径或端口。不用的行保持 off.invalid。主机通过 %APPEND% 追加，不替换主配置。
-- V6.2 的 20 个参数名称和默认值保持不变。请按需解密，避免使用全局通配符。不要在公开仓库填写私人域名。
+- 不使用 JavaScript，不生成自动 MITM 名单。保留 20 个自定义参数，统一为 host_01 至 host_20。每行填一个域名，例如 example.com，自动覆盖该域名、www.example.com 和更深层子域名，不匹配 notexample.com。若填写 www.example.com，则不覆盖 example.com。不要填写通配符、协议、路径或端口。不用的行保持 off.invalid。主机通过 %APPEND% 追加，不替换主配置。
+- 20 个参数名称和默认值保持不变。升级后原有域名的解密范围将扩大到全部子域，包括可能存在的登录、支付等主机。若原来另填过 *.example.com，请保留 example.com 并将重复行改回 off.invalid。不要在公开仓库填写私人域名。
 - 域名拦截无需 MITM。HTTPS 路径过滤及原生网页和播放器重写需对目标主机开启 MITM 并信任证书。模块不会开启系统开关或安装证书。
 - 保留原生 Body Rewrite 的常见广告位隐藏和特定非直播 DPlayer 配置重写。须开启 HTTP 重写。已移除脚本提供的大规模 CSS 选择器和额外播放器处理，部分站点的过滤效果可能变化。
 - 仅转换无附加条件的整域和固定路径前缀，浏览器例外规则无法完全还原。可用 allow.txt 排除域名。使用 [Public Suffix List](https://publicsuffix.org/) 检查公共后缀。用 Python 3 和 curl 执行 `python3 -m unittest && python3 build.py`。
