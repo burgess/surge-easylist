@@ -28,4 +28,6 @@ https://raw.githubusercontent.com/burgess/surge-easylist/main/EasyList.sgmodule
 
 ## 播放器广告过滤
 
-V4 在同一响应脚本中处理 HTML 播放器容器的 data-config JSON。要求有正片地址，跳过直播和无法解析的配置。清空 pre_ads、post_ads 和 pause_ads 数组，移除 ssp_ads 中已知的横竖屏前后贴和暂停广告位。保留正片线路及未知字段。不修改视频文件或播放列表。独立接口下发的广告、动态生成的配置及合入正片的广告不在处理范围。需开启脚本，HTTPS 还需解密页面主机。
+V5 在同一响应脚本中处理 HTML 播放器容器的 data-config JSON。要求有正片地址，跳过直播和无法解析的配置。清空 pre_ads、post_ads 和 pause_ads 数组，移除 ssp_ads 中已知的横竖屏前后贴和暂停广告位。保留正片线路及未知字段。不修改视频文件或播放列表。独立接口下发的广告、动态生成的配置及合入正片的广告不在处理范围。需开启脚本，HTTPS 还需解密页面主机。
+
+另有原生 Body Rewrite 备用规则，需打开重写。仅对特定格式的非直播 DPlayer 属性 JSON 重命名四个广告字段，让播放器忽略它们，不改视频地址。其他格式由脚本处理。更新后请在新标签页直接打开详情页，已初始化的播放器不会自动重载。

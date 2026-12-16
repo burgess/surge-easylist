@@ -17,7 +17,7 @@ def render(template,hosts):
         'finance','billing','health','hospital','insurance','credit','password','secure','gov.'))
     entries=exclusions+hosts+['{{{extra_mitm}}}']
     script=('EasyListCSS = type=http-response,pattern='+PAGE+
-            ',requires-body=true,max-size=2097152,script-path=https://raw.githubusercontent.com/burgess/surge-easylist/main/cosmetic.js?v=4,script-update-interval=86400')
+            ',requires-body=true,max-size=2097152,script-path=https://raw.githubusercontent.com/burgess/surge-easylist/main/cosmetic.js?v=5,script-update-interval=86400')
     # Static fallback uses only ad-specific markers, independent of script dispatch.
     core = ('.ad-item-ssp,.adspop,#adFloat,[data-ssp-slot-id],[data-ssp-float-slot],'
             '[data-ssp-popup],[data-legacy-ad-icons],[data-ad_slot_key],[data-event=ad_click],'
@@ -26,6 +26,13 @@ def render(template,hosts):
     head = r'(?is)\A(.{0,512}?<html\b[^>]*>\s*<head\b[^>]*>.*?)(</head\s*>)'
     rewrite = ('[Body Rewrite]\nhttp-response '+PAGE+' '+head+
                ' $1<style>'+core+'{display:none!important}</style>$2\n')
+    # Some clients process native rewrites without running the remote script.
+    # Limit the fallback to non-live DPlayer JSON with a main video and pre-roll array.
+    start = (r'(<div\b(?=[^<>]*?\sclass=\x22[^\x22]*\bdplayer\b)[^<>]*?\sdata-config=\x27'
+             r'\{\x22live\x22:false,(?=[^\x27<>]*\x22video\x22:\{)(?=[^\x27<>]*\x22pre_ads\x22:\[)'
+             r'(?:[^\x27<>]*?,)?\x22)')
+    for key in ('ssp_ads','post_ads','pause_ads','pre_ads'):
+        rewrite += ('http-response '+PAGE+' '+start+key+r'(?=\x22:)'+' $1el_disabled_'+key+'\n')
     return template.rstrip()+'\n\n[MITM]\nhostname = %APPEND% '+', '.join(entries)+'\n\n[Script]\n'+script+'\n\n'+rewrite
 
 SENSITIVE = re.compile(

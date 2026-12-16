@@ -54,3 +54,21 @@ class TestModule(unittest.TestCase):
             self.assertTrue(expr.match(url))
         for asset in ['a.js?v=1','b.JPG','video.m3u8','stream.ts','style.css']:
             self.assertFalse(expr.match('https://cdn.example.org/'+asset))
+
+    def test_native_player_fallback(self):
+        from module_builder import render
+        mod = render('', ['video.example.org'])
+        def rewrite(html):
+            for line in mod.splitlines():
+                if line.startswith('http-response ') and 'el_disabled_' in line:
+                    _,url,pattern,replacement=line.split()
+                    self.assertTrue(re.match(url,'https://example.org/watch.html'))
+                    html=re.sub(pattern,replacement.replace('$1',r'\g<1>'),html)
+            return html
+        player = """<div class="dplayer defplay" data-config='{"live":false,"pre_ads":[{}],"post_ads":[],"pause_ads":[],"ssp_ads":{},"video":{"url":"movie"}}'>"""
+        clean = rewrite(player)
+        self.assertEqual(clean.count("el_disabled_"),4)
+        self.assertEqual(clean.replace("el_disabled_",""),player)
+        self.assertEqual(rewrite(clean),clean)
+        for item in (player.replace("false","true"),player.replace("dplayer","gallery"),player.replace('"video"', '"other"')):
+            self.assertEqual(rewrite(item),item)
