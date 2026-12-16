@@ -2,29 +2,23 @@
 from pathlib import Path
 import re
 
-def chunks(hosts,limit=1800):
-    values = []
-    for host in sorted(hosts):
-        if not re.fullmatch(r'(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}', host):
-            raise ValueError(host)
-        fragment=host.replace('.',r'\.')
-        if sum(map(len, values))+len(values)+len(fragment)>limit:
-            yield '|'.join(values)
-            values=[]
-        values.append(fragment)
-    if values:
-        yield '|'.join(values)
+# Avoid intercepting obvious static assets and media. Check MIME inside the script.
+PAGE = r'(?i)^https?://(?![^?#]*\.(?:js|mjs|css|json|map|png|jpe?g|gif|webp|avif|svg|ico|woff2?|ttf|otf|wasm|pdf|zip|mp4|webm|m4s|m3u8|ts|mp3|m4a|aac)(?:[?#]|$))'
 
 def render(template,hosts):
     hosts=sorted(set(hosts))
-    if not hosts:
-        raise ValueError("No matching hosts")
-    scripts=[]
-    for index,group in enumerate(chunks(hosts)):
-        pattern='^https?://(?:'+group+')(?::[0-9]+)?/'
-        re.compile(pattern)
-        scripts.append('EasyListCSS%03d = type=http-response,pattern=%s,requires-body=true,max-size=2097152,script-path=https://raw.githubusercontent.com/burgess/surge-easylist/main/cosmetic.js,script-update-interval=86400' % (index,pattern))
-    return template.rstrip()+'\n\n[MITM]\nhostname = %APPEND% '+', '.join(hosts)+'\n\n[Script]\n'+'\n'.join(scripts)+'\n'
+    if not hosts or not all(re.fullmatch(r'(?:[a-z0-9-]+\.)+[a-z]{2,63}',h) for h in hosts):
+        raise ValueError("Invalid hosts")
+    exclusions=['-<ip-address>','-<simple-hostname>']
+    for h in sorted(set(Path('mitm-exclude.txt').read_text().split())):
+        exclusions.extend(['-'+h, '-*.'+h])
+    exclusions.extend('-*'+word+'*' for word in (
+        'bank','pay','wallet','login','signin','passport','account','auth','mail',
+        'finance','billing','health','hospital','insurance','credit','password','secure','gov.'))
+    entries=exclusions+hosts+['{{{extra_mitm}}}']
+    script=('EasyListCSS = type=http-response,pattern='+PAGE+
+            ',requires-body=true,max-size=2097152,script-path=https://raw.githubusercontent.com/burgess/surge-easylist/main/cosmetic.js?v=2,script-update-interval=86400')
+    return template.rstrip()+'\n\n[MITM]\nhostname = %APPEND% '+', '.join(entries)+'\n\n[Script]\n'+script+'\n'
 
 SENSITIVE = re.compile(
     r"banc|bolsa|borsa|med\.|\.med|bourse|dinheiro|santander|job|kariyer|sante|pharm|finan|diabet|dating|adult|sex|porn|xxx|hentai|xnxx|xvideo|onlyfans|erotic|bet365|gambli|gouv|savings|versicher|medikal|saude|salud|kranken|recht|lawyer|legal|justice|court|judicial|lawfirm|revenue|pajak|sehat|saglik|mutual|securit|trader|foreks|banka|"

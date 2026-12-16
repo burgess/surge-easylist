@@ -43,6 +43,13 @@ def compile_css(lists):
 
 def write_css(lists):
     rules=compile_css(lists)
+    # Reusable ad slot markers. Do not hide generic wrappers or player controls.
+    generic = set(rules['']['hide'])
+    generic.update(['[data-ssp-slot-id]', '[data-ssp-float-slot]', '[data-ssp-popup]',
+                    '[data-ad_slot_key]', '[data-legacy-ad-icons]', 'div:has(> .ads-title):has(> [data-ssp-slot-id])', '[data-event="ad_click"]',
+                    '.ad-item-ssp', '.adspop', '.article-ads-btn', '.ad-banner',
+                    '[data-ad-client][data-ad-slot]', 'ins.adsbygoogle'])
+    rules['']['hide'] = sorted(generic)
     count=sum(len(v.get('hide',[])) for v in rules.values())
     print('CSS selector assignments',count,'generic',len(rules['']['hide']))
     if count<10000:

@@ -22,3 +22,11 @@ assert.ok(render().includes(':is(.banner)'));
 data['example.org'].skip=['elemhide'];
 assert.equal(render(),undefined);
 console.log('CSS checks passed. HTML bytes:', Buffer.byteLength(result));
+
+for (const selector of ['.ad-item', '[data-ssp-slot-id]', '[data-legacy-ad-icons]', '.adspop']) {
+  assert.ok(result.includes(selector));
+}
+const mod = fs.readFileSync('EasyList.sgmodule','utf8');
+assert.ok(mod.includes('#!arguments=extra_mitm:off.invalid'));
+assert.equal((mod.match(/type=http-response/g)||[]).length,1);
+assert.ok(mod.includes('{{{extra_mitm}}}'));

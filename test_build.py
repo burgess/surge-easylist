@@ -44,8 +44,13 @@ class TestModule(unittest.TestCase):
         picked=selected(css,paths,{'blocked.org'},{'example.net'},{'sensitive.org'})
         self.assertEqual(picked,{'video.example.org'})
         text=render('',picked)
-        self.assertIn('hostname = %APPEND% video.example.org\n',text)
+        self.assertIn('hostname = %APPEND% ',text)
+        self.assertIn(', video.example.org, ',text)
+        self.assertIn('-*.paypal.com',text)
+        self.assertTrue(text.index('-*.paypal.com') < text.index('{{{extra_mitm}}}'))
         expr=re.compile(text.split('pattern=')[1].split(',')[0])
-        self.assertTrue(expr.match('https://video.example.org/watch'))
-        for h in ['video.example.org.evil.com','videoXexample.org','account.video.example.org']:
-            self.assertFalse(expr.match('https://'+h+'/watch'))
+        for url in ['https://www.example.org/', 'https://elsewhere.org/articles/1.html?x=.jpg',
+                    'http://news.example.com/read/1','https://mobile.example.org/page.php?id=1']:
+            self.assertTrue(expr.match(url))
+        for asset in ['a.js?v=1','b.JPG','video.m3u8','stream.ts','style.css']:
+            self.assertFalse(expr.match('https://cdn.example.org/'+asset))
