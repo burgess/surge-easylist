@@ -37,8 +37,8 @@ class TestModule(unittest.TestCase):
         self.assertIn(f"DOMAIN-SET,{root}domains.txt,REJECT,update-interval=86400",mod)
         self.assertIn(f"AND,((DOMAIN-SET,{root}path-hosts.txt,update-interval=86400),(RULE-SET,{root}paths.list,update-interval=86400)),REJECT",mod)
         self.assertIn("display:none!important",mod)
-        self.assertEqual(mod.count("http-response "),1)
-        _,url,*pairs=mod.split("[Body Rewrite]")[1].split()
+        self.assertEqual(mod.count("http-response "),2)
+        _,url,*pairs=mod.split("[Body Rewrite]")[1].strip().splitlines()[0].split()
         self.assertEqual(len(pairs),12)
         for name in ['/', '/archive/1.html?x=foo.png', '/player.php', '/view?id=5']:
             self.assertTrue(re.match(url,'https://example.org'+name))
@@ -92,7 +92,7 @@ class TestModule(unittest.TestCase):
         self.assertIn(":has(>.watchpageAd:only-child)",mod)
         self.assertNotIn(":has(.adsRemoveButtonWrapper)",mod)
         self.assertNotIn(":has(>.adsRemoveButtonWrapper)",mod)
-        _,_,*pairs=mod.split("[Body Rewrite]")[1].split()
+        _,_,*pairs=mod.split("[Body Rewrite]")[1].strip().splitlines()[0].split()
         rule,replacement=pairs[-2:]
         fragment=("adRolls: Self.showPreroll(flashvars.adRollGlobalConfig) && showPrerollVar "
                   "? Self.appendScreenDimensionsToPreroll(flashvars.adRollGlobalConfig) : []")
@@ -101,3 +101,14 @@ class TestModule(unittest.TestCase):
         self.assertEqual(re.sub(rule,replacement,before),after)
         for item in [after,"adRolls: other()",fragment.replace("showPrerollVar","other")]:
             self.assertEqual(re.sub(rule,replacement,item),item)
+
+    def test_outstream_and_interstitial(self):
+        mod=Path("EasyList.sgmodule").read_text()
+        self.assertIn("li.js-outstreamTJ,li.relatedOutstream,li.outStreamAd",mod)
+        _,url,pattern,replacement=mod.splitlines()[-1].split()
+        self.assertTrue(re.match(url,'https://example.org/interstitial?viewkey=abc123'))
+        self.assertFalse(re.match(url,'https://example.org/view_video.php?viewkey=abc123'))
+        src="automaticRedirectTimer = 12000,\n continueToVideoUrl = '/view_video.php?viewkey=abc123', interstitial = JSON.parse('{}')"
+        self.assertEqual(re.sub(pattern,replacement,src),src.replace("automaticRedirectTimer = 12000","automaticRedirectTimer=0"))
+        for other in [src.replace('/view_video.php','/account'),src.replace('interstitial','other'),src.replace('/view_video.php','https://example.org/view_video.php')]:
+            self.assertEqual(re.sub(pattern,replacement,other),other)
