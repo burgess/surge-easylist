@@ -1,8 +1,0 @@
-#!name=EasyList + EasyList China
-#!category=去广告
-#!desc=V5 · 通用 CSS、播放器原生重写及脚本过滤。HTTPS 需 MITM，默认沿用自动主机名单。
-#!arguments=extra_mitm:off.invalid
-#!arguments-desc=需要广泛解密时将 extra_mitm 改为 *。影响其他 App，可能暴露登录及支付等明文，也可能引起连接失败。恢复 off.invalid 可关闭额外范围。
-[Rule]
-DOMAIN-SET,https://raw.githubusercontent.com/burgess/surge-easylist/main/domains.txt,REJECT,update-interval=86400
-RULE-SET,https://raw.githubusercontent.com/burgess/surge-easylist/main/paths.list,REJECT,update-interval=86400

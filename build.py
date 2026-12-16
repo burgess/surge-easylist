@@ -99,6 +99,3 @@ if __name__ == "__main__":
         raise ValueError("Unexpected match or size")
     print("Domains",len(hosts),"URL paths",len(paths))
     outputs(hosts,paths)
-    from cosmetic import write_css
-    from module_builder import write_module
-    write_module(write_css(lists),paths,hosts,psl)

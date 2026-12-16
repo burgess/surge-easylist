@@ -12,10 +12,10 @@ jobs:
     timeout-minutes: 12
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
-      - run: python3 -m unittest && python3 build.py && node test_css.js
+      - run: python3 -m unittest && python3 build.py
       - name: Publish domains and paths
         run: |
-          git add domains.txt paths.list cosmetic.js EasyList.sgmodule
+          git add domains.txt paths.list
           if ! git diff --cached --quiet; then
             git config user.name 'github-actions[bot]'
             git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
