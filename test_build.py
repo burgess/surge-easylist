@@ -26,8 +26,12 @@ class TestModule(unittest.TestCase):
     def test_module_scope(self):
         mod=Path("EasyList.sgmodule").read_text()
         sections=[line for line in mod.splitlines() if line.startswith('[')]
-        self.assertEqual(sections,['[Rule]','[Body Rewrite]'])
-        self.assertNotIn("extra_mitm",mod)
+        self.assertEqual(sections,['[Rule]','[MITM]','[Body Rewrite]'])
+        args = next(s for s in mod.splitlines() if s.startswith("#!arguments=")).split("=",1)[1].split(",")
+        names = ["extra_mitm"]+["host_%02d"%i for i in range(2,21)]
+        self.assertEqual(args,[name+":off.invalid" for name in names])
+        self.assertEqual(mod.split("[MITM]")[1].split("[Body Rewrite]")[0].strip(),
+                         "hostname = %APPEND% "+", ".join("{{{"+name+"}}}" for name in names))
         self.assertNotIn("script-path",mod)
         for name in ("domains.txt","paths.list"):
             self.assertIn("/main/"+name+",REJECT,update-interval=86400",mod)

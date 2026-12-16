@@ -1,9 +1,14 @@
 #!name=EasyList + EasyList China
 #!category=去广告
-#!desc=V6 · 广告域名、URL 路径及原生网页和播放器重写。无脚本，不添加解密主机。
+#!desc=V6.1 · 原生过滤，无 JS。仅追加手动指定的 MITM 主机，无自动名单。
+#!arguments=extra_mitm:off.invalid,host_02:off.invalid,host_03:off.invalid,host_04:off.invalid,host_05:off.invalid,host_06:off.invalid,host_07:off.invalid,host_08:off.invalid,host_09:off.invalid,host_10:off.invalid,host_11:off.invalid,host_12:off.invalid,host_13:off.invalid,host_14:off.invalid,host_15:off.invalid,host_16:off.invalid,host_17:off.invalid,host_18:off.invalid,host_19:off.invalid,host_20:off.invalid
+#!arguments-desc=每行一个主机，第一行沿用 extra_mitm。只填域名，不含协议或路径。未使用的行保持 off.invalid。请检查旧参数，避免使用全局通配符。
 [Rule]
 DOMAIN-SET,https://raw.githubusercontent.com/burgess/surge-easylist/main/domains.txt,REJECT,update-interval=86400
 RULE-SET,https://raw.githubusercontent.com/burgess/surge-easylist/main/paths.list,REJECT,update-interval=86400
+
+[MITM]
+hostname = %APPEND% {{{extra_mitm}}}, {{{host_02}}}, {{{host_03}}}, {{{host_04}}}, {{{host_05}}}, {{{host_06}}}, {{{host_07}}}, {{{host_08}}}, {{{host_09}}}, {{{host_10}}}, {{{host_11}}}, {{{host_12}}}, {{{host_13}}}, {{{host_14}}}, {{{host_15}}}, {{{host_16}}}, {{{host_17}}}, {{{host_18}}}, {{{host_19}}}, {{{host_20}}}
 
 [Body Rewrite]
 http-response (?i)^https?://(?![^?#]*\.(?:js|mjs|css|json|map|png|jpe?g|gif|webp|avif|svg|ico|woff2?|ttf|otf|wasm|pdf|zip|mp4|webm|m4s|m3u8|ts|mp3|m4a|aac)(?:[?#]|$)) (?is)\A(.{0,512}?<html\b[^>]*>\s*<head\b[^>]*>.*?)(</head\s*>) $1<style>.ad-item-ssp,.adspop,#adFloat,[data-ssp-slot-id],[data-ssp-float-slot],[data-ssp-popup],[data-legacy-ad-icons],[data-ad_slot_key],[data-event=ad_click],.article-ads-btn,ins.adsbygoogle,[data-ad-client][data-ad-slot]{display:none!important}</style>$2
