@@ -15,7 +15,7 @@ def suffixes(host):
     parts = host.split(".")
     return {".".join(parts[i:]) for i in range(len(parts)-1)}
 
-def convert(lists, protected):
+def convert(lists, protected, enhanced=False):
     hosts, exceptions = set(), set(protected)
     for name, (lines, minimum) in lists.items():
         found = set()
@@ -25,7 +25,8 @@ def convert(lists, protected):
             if match and len(match[1]) <= 253:
                 found.add(match[1])
             allow = EXCEPTION.match(line)
-            if allow:
+            # Enhanced keeps unconditional host exceptions, but cannot express path/site exceptions.
+            if allow and (not enhanced or BLOCK.fullmatch(line[2:])):
                 exceptions.add(allow[1])
         print(name, len(found))
         if len(found) < minimum:
@@ -52,16 +53,17 @@ if __name__ == "__main__":
     if not {"com","co.uk","github.io"} <= psl:
         raise ValueError("Invalid public suffix list")
     protected = set(Path("allow.txt").read_text().split())
-    hosts = convert(lists,protected)
-    if any(h in psl or "*."+h.split(".",1)[1] in psl for h in hosts):
-        raise ValueError("Public suffix in output")
-    if any(suffixes(h) & set_hosts for set_hosts in [set(hosts)] for h in CHECK):
-        raise ValueError("Unexpected match")
-    path = Path("domains.txt")
-    old = path.read_text().count("\n.") if path.exists() else 0
-    if len(hosts)<35000 or (old and not 0.8*old <= len(hosts) <= 1.2*old):
-        raise ValueError("Unexpected output size")
-    print("Published domains",len(hosts))
-    path.write_text("# Adapted from EasyList and EasyList China by The EasyList authors (https://easylist.to/)\n"
-                    "# CC BY-SA 3.0 https://creativecommons.org/licenses/by-sa/3.0/\n"
-                    + "".join("."+h+"\n" for h in hosts))
+    for enhanced, filename in [(False, "domains.txt"), (True, "enhanced.txt")]:
+        hosts = convert(lists,protected,enhanced)
+        if any(h in psl or "*."+h.split(".",1)[1] in psl for h in hosts):
+            raise ValueError("Public suffix in output")
+        if any(suffixes(h) & set_hosts for set_hosts in [set(hosts)] for h in CHECK):
+            raise ValueError("Unexpected match")
+        path = Path(filename)
+        old = path.read_text().count("\n.") if path.exists() else 0
+        if len(hosts)<35000 or (old and not 0.8*old <= len(hosts) <= 1.2*old):
+            raise ValueError("Unexpected output size")
+        print("Published domains",len(hosts))
+        path.write_text("# Adapted from EasyList and EasyList China by The EasyList authors (https://easylist.to/)\n"
+                        "# CC BY-SA 3.0 https://creativecommons.org/licenses/by-sa/3.0/\n"
+                        + "".join("."+h+"\n" for h in hosts))

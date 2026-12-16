@@ -15,3 +15,9 @@ GitHub Actions 每天北京时间 04:23 计划运行，实际启动可能延迟�
 ## 数据来源和许可
 
 domains.txt 由 The EasyList authors (https://easylist.to/) 的 [EasyList](https://easylist.to/easylist/easylist.txt) 和 [EasyList China](https://easylist-downloads.adblockplus.org/easylistchina.txt) 筛选、去重并转换为 Surge DOMAIN-SET，按 [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) 共享，见[上游许可](https://easylist.to/pages/licence.html)。构建时使用 [Public Suffix List](https://publicsuffix.org/) 校验。
+
+## 增强版（与标准版二选一）
+
+https://raw.githubusercontent.com/burgess/surge-easylist/main/EasyList-Enhanced.sgmodule
+
+enhanced.txt 同样仅转换无条件整域拦截，保留可识别的 @@||域名^ 整域放行及 allow.txt，但忽略路径、站点和资源类型限定的放行例外，可能影响登录、播放、跳转等功能。遇到误拦请停用增强版，切回标准版。两个版本均不隐藏网页元素。

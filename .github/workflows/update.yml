@@ -15,7 +15,7 @@ jobs:
       - run: python3 -m unittest && python3 build.py
       - name: Publish changed domains
         run: |
-          git add domains.txt
+          git add domains.txt enhanced.txt
           if ! git diff --cached --quiet; then
             git config user.name 'github-actions[bot]'
             git config user.email '41898282+github-actions[bot]@users.noreply.github.com'

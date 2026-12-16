@@ -11,3 +11,8 @@ class TestRules(unittest.TestCase):
     def test_truncated(self):
         with self.assertRaises(ValueError):
             convert({'test':([],1)}, set())
+
+    def test_enhanced(self):
+        rules = ['||a.com^','@@||a.com/file','||b.com^','@@||b.com^',
+                 '||c.com^$third-party','||d.com^','||f.com^','@@||sub.f.com^']
+        self.assertEqual(convert({'test':(rules,0)}, {'d.com'}, True), ['a.com'])
