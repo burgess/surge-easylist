@@ -1,6 +1,6 @@
 #!name=EasyList + EasyList China
 #!category=去广告
-#!desc=V3 · 对可读的 HTML 网页应用通用 CSS。HTTPS 需 MITM，默认沿用自动主机名单。
+#!desc=V4 · 通用 CSS 和播放器广告配置过滤。HTTPS 需 MITM，默认沿用自动主机名单。
 #!arguments=extra_mitm:off.invalid
 #!arguments-desc=需要广泛解密时将 extra_mitm 改为 *。影响其他 App，可能暴露登录及支付等明文，也可能引起连接失败。恢复 off.invalid 可关闭额外范围。
 [Rule]

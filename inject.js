@@ -26,13 +26,57 @@ function cosmetic(url, headers, html, data) {
   }
   return html.replace(/<\/head\s*>/i, end => '<style data-easylist-hide>'+css+'</style>'+end);
 }
+// Only JSON data-config attributes on media containers. Never execute page code.
+function stripPlayerAds(html) {
+  if (!html.includes('data-config') || !/pre_ads|post_ads|pause_ads|ssp_ads/.test(html)) return html;
+  const tags = /<!--[\s\S]*?-->|<(script|style|textarea|title)\b[^>]*>[\s\S]*?<\/\1\s*>|<(?:div|video|section|figure|d-player)\b(?:[^"'<>]|"[^"]*"|'[^']*')*>/gi;
+  return html.replace(tags, (tag, raw) => {
+    if (raw || tag.startsWith('<!--') || !tag.includes('data-config')) return tag;
+    return tag.replace(/(\sdata-config\s*=\s*)("[^"]*"|'[^']*')|"[^"]*"|'[^']*'/gi, (attr, key, quoted) => {
+      if (!key) return attr;
+      try {
+        const entities = {quot:'"',amp:'&',lt:'<',gt:'>',apos:"'",'#39':"'",'#34':'"','#x22':'"','#x27':"'"};
+        const text = quoted.slice(1,-1).replace(/&(quot|amp|lt|gt|apos|#39|#34|#x22|#x27);/gi,(_,k)=>entities[k.toLowerCase()]);
+        const conf = JSON.parse(text);
+        if (!conf || conf.live || !conf.video ||
+            !(typeof conf.video.url === 'string' && conf.video.url || Array.isArray(conf.video.urls) && conf.video.urls.length)) return attr;
+        let changed = false;
+        for (const field of ['pre_ads','post_ads','pause_ads']) {
+          if (Array.isArray(conf[field]) && conf[field].length) {
+            conf[field] = [];
+            changed = true;
+          }
+        }
+        const slots = conf.ssp_ads;
+        if (slots && typeof slots === 'object' && !Array.isArray(slots)) {
+          for (const k of ['pre_portrait','pre_landscape','post_portrait','post_landscape','pause']) {
+            if (Object.prototype.hasOwnProperty.call(slots,k)) {
+              delete slots[k];
+              changed = true;
+            }
+          }
+        }
+        if (!changed) return attr;
+        const q = quoted[0];
+        const value = JSON.stringify(conf).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+          .replace(q === "'" ? /'/g : /"/g, q === "'" ? '&#39;' : '&quot;');
+        return key + q + value + q;
+      } catch (_) { return attr; }
+    });
+  });
+}
+
 if (typeof $done === 'function') {
   let result = {};
   try {
-    const body = cosmetic($request.url, $response.headers, $response.body, /*DATA*/{});
-    if (body) {
-      const checking = /[?&]elcheck=3(?:&|$)/.test($request.url);
-      result = {body: checking ? body.replace(/<body\b[^>]*>/i, tag => tag+'<style>el-check-s{position:fixed!important;top:12px!important;left:72px!important;z-index:2147483647!important;background:gold!important;color:black!important;padding:6px!important;font-size:16px!important;pointer-events:none}</style><el-check-s>EL-S</el-check-s>') : body};
+    const html = $response.body, headers = $response.headers;
+    const mime = headers[Object.keys(headers).find(k => k.toLowerCase() === 'content-type')] || '';
+    if (typeof html === 'string' && /^text\/html(?:\s*;|$)/i.test(mime) &&
+        (!/charset\s*=/i.test(mime) || /charset\s*=\s*["']?utf-8\b/i.test(mime))) {
+      const body = stripPlayerAds(html);
+      if (body !== html) result = {body};
+      const styled = cosmetic($request.url, headers, body, /*DATA*/{});
+      if (styled) result = {body:styled};
     }
   } catch (_) {}
   $done(result);

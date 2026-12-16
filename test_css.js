@@ -30,7 +30,18 @@ const mod = fs.readFileSync('EasyList.sgmodule','utf8');
 assert.ok(mod.includes('#!arguments=extra_mitm:off.invalid'));
 assert.equal((mod.match(/type=http-response/g)||[]).length,1);
 assert.ok(mod.includes('{{{extra_mitm}}}'));
-let checked;
-code.runInNewContext({$request:{url:'https://www.example.org/?elcheck=3'},$response:{headers:{'content-type':'text/html'},body:html},$done:r=>checked=r.body});
-assert.ok(checked.includes('>EL-S<') && !result.includes('>EL-S<'));
-assert.ok(mod.includes('[Body Rewrite]') && mod.includes('>EL-R<'));
+const cfg={video:{url:"https://cdn.example.org/main?a=1&b=2",urls:['HD','SD']},pre_ads:[{url:'pre'}],pause_ads:[{}],post_ads:[{}],ssp_ads:{pre_portrait:{},pre_landscape:{},post_landscape:{},post_portrait:{},pause:{},other:7}};
+const make=c=>"<div class='player' data-config='"+JSON.stringify(c)+"'></div>";
+const page=html.replace('</body>',make(cfg)+'</body>');
+const stripped=run(page,'text/html');
+const config=JSON.parse(stripped.match(/data-config='([^']+)'/)[1].replace(/&amp;/g,'&'));
+assert.deepEqual(config,{video:cfg.video,pre_ads:[],post_ads:[],pause_ads:[],ssp_ads:{other:7}});
+const escaped=make(cfg).replaceAll('"','&quot;').replaceAll("'",'"');
+assert.ok(context.stripPlayerAds(escaped).includes('&quot;pre_ads&quot;:[]'));
+for(const original of [make({...cfg,live:true}),make({pre_ads:[1]}),make({video:{url:'movie'}}),
+  "<div data-config='broken pre_ads'>",'<script>'+make(cfg)+'</script>','<!--'+make(cfg)+'-->']) {
+  assert.equal(context.stripPlayerAds(original),original);
+}
+assert.equal(context.stripPlayerAds(stripped),stripped);
+assert.equal(run(page,'application/json'),undefined);
+console.log('Player checks passed');
