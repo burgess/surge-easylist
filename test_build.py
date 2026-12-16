@@ -28,7 +28,7 @@ class TestModule(unittest.TestCase):
         sections=[line for line in mod.splitlines() if line.startswith('[')]
         self.assertEqual(sections,['[Rule]','[MITM]','[Body Rewrite]'])
         args = next(s for s in mod.splitlines() if s.startswith("#!arguments=")).split("=",1)[1].split(",")
-        names = ["extra_mitm"]+["host_%02d"%i for i in range(2,21)]
+        names = ["host_%02d"%i for i in range(1,21)]
         self.assertEqual(args,[name+":off.invalid" for name in names])
         self.assertEqual(mod.split("[MITM]")[1].split("[Body Rewrite]")[0].strip(),
                          "hostname = %APPEND% "+", ".join("{{{"+name+"}}}" for name in names))
