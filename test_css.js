@@ -30,3 +30,7 @@ const mod = fs.readFileSync('EasyList.sgmodule','utf8');
 assert.ok(mod.includes('#!arguments=extra_mitm:off.invalid'));
 assert.equal((mod.match(/type=http-response/g)||[]).length,1);
 assert.ok(mod.includes('{{{extra_mitm}}}'));
+let checked;
+code.runInNewContext({$request:{url:'https://www.example.org/?elcheck=3'},$response:{headers:{'content-type':'text/html'},body:html},$done:r=>checked=r.body});
+assert.ok(checked.includes('>EL-S<') && !result.includes('>EL-S<'));
+assert.ok(mod.includes('[Body Rewrite]') && mod.includes('>EL-R<'));

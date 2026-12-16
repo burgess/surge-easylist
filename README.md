@@ -25,3 +25,7 @@ https://raw.githubusercontent.com/burgess/surge-easylist/main/EasyList.sgmodule
 ## 来源及许可
 
 [sources.json](sources.json) 列出各列表作者项目、订阅与许可链接。输出按来源分段，每段由对应列表筛选、转换、去重和合并，采用各自的许可。The EasyList authors (https://easylist.to/)、The ABPindo authors、Liste FR 和 Liste AR 使用 [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/)。RU AdList 为 CC BY 3.0，YousList 为 CC BY 4.0，AdGuard 和 ABPVN 按 GPLv3，EasyList Thailand 按 Apache 2.0。转换源码 build.py、cosmetic.py 和 inject.js 按 GPLv3 提供。
+
+## V3 注入自测
+
+更新模块，确认描述以 V3 开头。开启重写和脚本后，在已解密的网页地址末尾加 `?elcheck=3`（已有查询参数用 `&elcheck=3`）。页面左上角的 EL-R 表示内置响应重写命中，EL-S 表示远程 CSS 脚本已修改页面。标记只在检测链接出现，不代表所有广告都被隐藏。两项都不显示时，先检查最近请求能否看到完整路径及响应，再检查脚本冲突。不要为排障上传解密后的请求内容。内置重写适用于 Surge iOS 5.10.0 及以上，处理含标准 HTML 头部的常见广告位。

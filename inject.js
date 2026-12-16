@@ -30,7 +30,10 @@ if (typeof $done === 'function') {
   let result = {};
   try {
     const body = cosmetic($request.url, $response.headers, $response.body, /*DATA*/{});
-    if (body) result = {body};
+    if (body) {
+      const checking = /[?&]elcheck=3(?:&|$)/.test($request.url);
+      result = {body: checking ? body.replace(/<body\b[^>]*>/i, tag => tag+'<style>el-check-s{position:fixed!important;top:12px!important;left:72px!important;z-index:2147483647!important;background:gold!important;color:black!important;padding:6px!important;font-size:16px!important;pointer-events:none}</style><el-check-s>EL-S</el-check-s>') : body};
+    }
   } catch (_) {}
   $done(result);
 }

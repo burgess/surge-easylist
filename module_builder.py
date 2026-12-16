@@ -17,8 +17,17 @@ def render(template,hosts):
         'finance','billing','health','hospital','insurance','credit','password','secure','gov.'))
     entries=exclusions+hosts+['{{{extra_mitm}}}']
     script=('EasyListCSS = type=http-response,pattern='+PAGE+
-            ',requires-body=true,max-size=2097152,script-path=https://raw.githubusercontent.com/burgess/surge-easylist/main/cosmetic.js?v=2,script-update-interval=86400')
-    return template.rstrip()+'\n\n[MITM]\nhostname = %APPEND% '+', '.join(entries)+'\n\n[Script]\n'+script+'\n'
+            ',requires-body=true,max-size=2097152,script-path=https://raw.githubusercontent.com/burgess/surge-easylist/main/cosmetic.js?v=3,script-update-interval=86400')
+    # Static fallback uses only ad-specific markers, independent of script dispatch.
+    core = ('.ad-item-ssp,.adspop,#adFloat,[data-ssp-slot-id],[data-ssp-float-slot],'
+            '[data-ssp-popup],[data-legacy-ad-icons],[data-ad_slot_key],[data-event=ad_click],'
+            '.article-ads-btn,ins.adsbygoogle,[data-ad-client][data-ad-slot]')
+    # Match the actual HTML prologue, not a quoted closing tag in JS or JSON.
+    head = r'(?is)\A(.{0,512}?<html\b[^>]*>\s*<head\b[^>]*>.*?)(</head\s*>)'
+    rewrite = ('[Body Rewrite]\nhttp-response '+PAGE+' '+head+
+               ' $1<style>'+core+'{display:none!important}</style>$2\n'
+               r'http-response ^https?://[^/?]+/[^#]*[?&]elcheck=3(?:&|$) (?i)(<body\b[^>]*>) $1<style>el-check-r{position:fixed!important;top:12px!important;left:8px!important;z-index:2147483647!important;background:gold!important;color:black!important;padding:6px!important;font-size:16px!important;pointer-events:none}</style><el-check-r>EL-R</el-check-r>'+'\n')
+    return template.rstrip()+'\n\n[MITM]\nhostname = %APPEND% '+', '.join(entries)+'\n\n[Script]\n'+script+'\n\n'+rewrite
 
 SENSITIVE = re.compile(
     r"banc|bolsa|borsa|med\.|\.med|bourse|dinheiro|santander|job|kariyer|sante|pharm|finan|diabet|dating|adult|sex|porn|xxx|hentai|xnxx|xvideo|onlyfans|erotic|bet365|gambli|gouv|savings|versicher|medikal|saude|salud|kranken|recht|lawyer|legal|justice|court|judicial|lawfirm|revenue|pajak|sehat|saglik|mutual|securit|trader|foreks|banka|"
