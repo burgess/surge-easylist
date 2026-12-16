@@ -1,6 +1,11 @@
 #!name=EasyList + EasyList China
 #!category=去广告
 #!desc=每日更新 VidKap 同源的 18 份列表。全局域名过滤，HTTPS 路径匹配需自行对指定站点开启 MITM。
+#!arguments=css_hosts:css[.]invalid
+#!arguments-desc=CSS 隐藏仅用于指定主机，填主机正则，例如 www[.]example[.]com 或 a[.]com|b[.]com。HTTPS 另需在 Surge 的 MITM 主机名中添加目标主机。默认不注入。
 [Rule]
 DOMAIN-SET,https://raw.githubusercontent.com/burgess/surge-easylist/main/domains.txt,REJECT,update-interval=86400
 RULE-SET,https://raw.githubusercontent.com/burgess/surge-easylist/main/paths.list,REJECT,update-interval=86400
+
+[Script]
+EasyListCSS = type=http-response,pattern=^https?://(?:{{{css_hosts}}})(?::[0-9]+)?/,requires-body=true,max-size=2097152,script-path=https://raw.githubusercontent.com/burgess/surge-easylist/main/cosmetic.js,script-update-interval=86400

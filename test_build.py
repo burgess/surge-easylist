@@ -20,3 +20,14 @@ class TestRules(unittest.TestCase):
     def test_truncated(self):
         with self.assertRaises(ValueError):
             convert({'easylist':[]},set())
+
+class TestCosmetic(unittest.TestCase):
+    def test_scope(self):
+        from cosmetic import compile_css
+        data=compile_css({'sample':['##.ad','site.org#@#.ad','~site.org##.sponsor',
+            'site.org##.wrapper > .ad-box','##.bad</style><script>','##+js(test)','##.bad{color:red}',
+            '@@||site.org^$generichide']})
+        self.assertEqual(data['']['hide'],['.ad','.sponsor'])
+        self.assertEqual(data['site.org']['except'],['.ad','.sponsor'])
+        self.assertEqual(data['site.org']['hide'],['.wrapper > .ad-box'])
+        self.assertEqual(data['site.org']['skip'],['generichide'])
