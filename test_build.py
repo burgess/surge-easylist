@@ -88,6 +88,10 @@ class TestModule(unittest.TestCase):
     def test_inline_preroll(self):
         mod=Path("EasyList.sgmodule").read_text()
         self.assertIn("ins.adsbytrafficjunky",mod)
+        self.assertIn("li.tjListItem,li.js-nativeTjMob",mod)
+        self.assertIn(":has(>.watchpageAd:only-child)",mod)
+        self.assertNotIn(":has(.adsRemoveButtonWrapper)",mod)
+        self.assertNotIn(":has(>.adsRemoveButtonWrapper)",mod)
         _,_,*pairs=mod.split("[Body Rewrite]")[1].split()
         rule,replacement=pairs[-2:]
         fragment=("adRolls: Self.showPreroll(flashvars.adRollGlobalConfig) && showPrerollVar "
