@@ -39,7 +39,7 @@ class TestModule(unittest.TestCase):
         self.assertIn("display:none!important",mod)
         self.assertEqual(mod.count("http-response "),1)
         _,url,*pairs=mod.split("[Body Rewrite]")[1].split()
-        self.assertEqual(len(pairs),10)
+        self.assertEqual(len(pairs),12)
         for name in ['/', '/archive/1.html?x=foo.png', '/player.php', '/view?id=5']:
             self.assertTrue(re.match(url,'https://example.org'+name))
         for ext in ['ts','m3u8','woff2','m4s','mp4','heic','mov','flac','wasm']:
@@ -84,3 +84,16 @@ class TestModule(unittest.TestCase):
             self.assertTrue(matches(host))
         for host in ["notexample.org","example.org.other.com","example.net","other.example.net"]:
             self.assertFalse(matches(host))
+
+    def test_inline_preroll(self):
+        mod=Path("EasyList.sgmodule").read_text()
+        self.assertIn("ins.adsbytrafficjunky",mod)
+        _,_,*pairs=mod.split("[Body Rewrite]")[1].split()
+        rule,replacement=pairs[-2:]
+        fragment=("adRolls: Self.showPreroll(flashvars.adRollGlobalConfig) && showPrerollVar "
+                  "? Self.appendScreenDimensionsToPreroll(flashvars.adRollGlobalConfig) : []")
+        before="{src:videoSource,"+fragment+",autoplay:false}"
+        after="{src:videoSource,adRolls:[],autoplay:false}"
+        self.assertEqual(re.sub(rule,replacement,before),after)
+        for item in [after,"adRolls: other()",fragment.replace("showPrerollVar","other")]:
+            self.assertEqual(re.sub(rule,replacement,item),item)
