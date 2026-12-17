@@ -5640,6 +5640,7 @@
 .kinogo.eu
 .kinogo.media
 .kinogomy.net
+.kinoheld.de
 .kinokod.me
 .kinokubik.com
 .kinometro.ru
@@ -8402,6 +8403,7 @@
 .radio-t.com
 .radio-tech.ru
 .radio.fr
+.radio5.com.pl
 .radioalfa.fm
 .radioamore.it
 .radiocentraleweb.it
@@ -8935,6 +8937,7 @@
 .seafood.media
 .search.brave.com
 .search.supplyframe.com
+.searchenginejournal.com
 .searchnowexpert.com
 .searchtrade.com
 .seasonvar.ru
