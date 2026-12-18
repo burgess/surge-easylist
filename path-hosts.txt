@@ -9735,6 +9735,7 @@
 .tab.clickmon.co.kr
 .tabascohoy.com
 .taboola.com
+.tabooyna.com
 .taftishofcrime.com
 .tag24.it
 .tagbox.fr
@@ -10582,6 +10583,7 @@
 .vihub.ru
 .vijayabhanunews.com
 .vijayafm.org.np
+.vijaytimesnews.com
 .vikiporn.com
 .vikna.if.ua
 .viknaodessa.od.ua
