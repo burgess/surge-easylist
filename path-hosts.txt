@@ -602,6 +602,7 @@
 .advfn.com
 .advgo.net
 .adw.heraldm.com
+.adwell.app
 .adwordsing.com
 .adx.naonmedia.net
 .aedt.de
@@ -4305,6 +4306,7 @@
 .haiwaiyy.com
 .haiyuer.com
 .hajurkonews.com
+.halehulchal.in
 .hallelife.de
 .halokhabar.com
 .hamaarbirgunj.com
@@ -4507,6 +4509,7 @@
 .hifipcguide.com
 .hifistatement.net
 .hifitest.de
+.higashiaichi.jp
 .highspeednepal.com
 .highway-magazin.de
 .hillbd24.com
@@ -6495,6 +6498,7 @@
 .media-today.in
 .media.arthasarokar.com
 .media.babylonbee.com
+.media.cld.navitime.jp
 .media.cumhuriyet.com.tr
 .media.dailynayadiganta.com
 .media.dunyabulteni.net
@@ -6706,6 +6710,7 @@
 .mirsaraitimes.com
 .mirzapurnews.com
 .missav.to
+.misskey.io
 .missyuan.com
 .mistershoplister.de
 .misterstudent.tv
@@ -7120,6 +7125,7 @@
 .nepalgunjnews.com
 .nepalipatra.com
 .nepaljapansamaj.com
+.nepallive.com
 .nepalmother.com
 .nepalpage.com
 .nepalpostkhabar.com
