@@ -4132,6 +4132,7 @@
 .golden-mines.biz
 .goldenboys.fr
 .goldenfront.ru
+.goldennews.blog.jp
 .goldesel.sx
 .goldmoney.com
 .goldpreis.de
@@ -10590,6 +10591,7 @@
 .vijayabhanunews.com
 .vijayafm.org.np
 .vijaytimesnews.com
+.vikasjanadeshnews.com
 .vikiporn.com
 .vikna.if.ua
 .viknaodessa.od.ua
