@@ -3493,6 +3493,7 @@
 .fanyi.baidu.com
 .fapbase.com
 .fapclub.sex
+.fapfolder.club
 .faphouse.com
 .fapnado.com
 .fappenist.com
@@ -5809,6 +5810,7 @@
 .kucharze.pl
 .kuchenny.com.pl
 .kuchi.info
+.kudyletyt.com
 .kugesi.ru
 .kuji.xth.jp
 .kukuzya.ru
@@ -6157,8 +6159,6 @@
 .livefoot.fr
 .livehindustansamachar.com
 .liveinternet.ru
-.livejournal.com
-.livejournal.ru
 .livekeralanews.com
 .livekhagaria.in
 .livelib.ru
@@ -7366,6 +7366,7 @@
 .nordstromrack.com
 .norefer.com
 .northsidesun.com
+.northstar.cr
 .norwaypost.no
 .nospartenaires.com
 .nossanoite.com.br
@@ -8650,6 +8651,7 @@
 .rrru.ru
 .rryy99.com
 .rs.20m.es
+.rsnewsmedia24x7.live
 .rssnewser.ru
 .rssportal.ru
 .rstprgapipt.com
@@ -8812,7 +8814,6 @@
 .samlab.ws
 .samnatv.in
 .samods.ru
-.samridhjharkhand.com
 .samru.ru
 .samskruthichannel.com
 .samsunsehirgazetesi.com
