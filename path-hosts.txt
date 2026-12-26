@@ -1904,6 +1904,7 @@
 .cani.it
 .canimgs.com
 .canli-betboo-pw.cdn.ampproject.org
+.canlitv.diy
 .canlitvpap.com
 .canton8.com
 .canvasmagazine.com.bd
@@ -10954,7 +10955,7 @@
 .ww7814.win
 .www-dnwx-com.anquanbao.cn
 .www-idm.com
-.www.baprang2.com
+.www.baprang3.com
 .www.cmlt.ru
 .www.khl.ru
 .www.ne.jp
