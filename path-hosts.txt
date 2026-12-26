@@ -6160,6 +6160,7 @@
 .livedoor.net
 .livefoot.fr
 .livehindustansamachar.com
+.liveidol.blog
 .liveinternet.ru
 .livekeralanews.com
 .livekhagaria.in
@@ -7073,6 +7074,7 @@
 .nashkiev.ua
 .nashmontreal.com
 .nashol.com
+.nasubi-no-oniwa.com
 .nate.com
 .natgeomedia.com
 .nationalexpress.co.in
@@ -10578,6 +10580,7 @@
 .vidoomy.com
 .vidout.net
 .vidsrc.pro
+.vidsrc.sh
 .vidsrc.to
 .vidusara.lk
 .vidzy.org
