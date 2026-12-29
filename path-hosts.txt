@@ -911,6 +911,7 @@
 .animesonlinebr.net
 .animesonlinep.com
 .animestarz.com
+.animetsu.site
 .animex.club
 .anisearch.de
 .anisearch.it
@@ -5799,6 +5800,7 @@
 .kttc.ru
 .ktv-ray.ru
 .ktzhk.com
+.ku66.ru
 .kuaicad.com
 .kuaidi100.com
 .kuaidiwo.cn
@@ -10373,6 +10375,7 @@
 .ukrfootball.ua
 .ukrlib.com.ua
 .ukrlitra.com
+.uktez.com
 .ukvartha.com
 .ultra-soccer.jp
 .uludagsozluk.com
@@ -10958,7 +10961,7 @@
 .ww7814.win
 .www-dnwx-com.anquanbao.cn
 .www-idm.com
-.www.baprang3.com
+.www.baprang4.com
 .www.cmlt.ru
 .www.khl.ru
 .www.ne.jp
