@@ -581,6 +581,7 @@
 .adminbuy.cn
 .administrator.de
 .adnlive24.com
+.adnz.co
 .adozionilibriscolastici.it
 .adql2.yapi.com.tr
 .adrenaline.com.br
@@ -1006,6 +1007,7 @@
 .appimg.chatplus.jp
 .appintop.com
 .appleboobs.com
+.appmedia.jp
 .apps24.org
 .appstudio.org
 .appstvv.com
@@ -1967,6 +1969,7 @@
 .cdn-immedia.net
 .cdn-indhya.b-cdn.net
 .cdn-tag.commercelinker.jp
+.cdn.adnz.co
 .cdn.ajkerpatrica.net
 .cdn.asagei.com
 .cdn.banglatribune.com
