@@ -4673,6 +4673,7 @@
 .huddlesapp.co
 .huhumh.com
 .huibaihe.net
+.huijiwiki.com
 .huimg.cn
 .humanite.fr
 .humix.com
@@ -5146,6 +5147,7 @@
 .iwanichi.co.jp
 .ixbt.com
 .ixbt.online
+.ixbt.su
 .ixkw3.cc
 .iyingdi.com
 .iyinghua.io
@@ -6312,6 +6314,7 @@
 .made-in-algeria.com
 .made-in-tunisia.net
 .madeinfoot.com
+.madhepuralivenews.com
 .madhubaninews.in
 .madlifes.com
 .mag2.com
@@ -10964,7 +10967,7 @@
 .ww7814.win
 .www-dnwx-com.anquanbao.cn
 .www-idm.com
-.www.baprang4.com
+.www.baprang5.com
 .www.cmlt.ru
 .www.khl.ru
 .www.ne.jp
@@ -11072,7 +11075,6 @@
 .xpics.me
 .xrares.com
 .xrea.com
-.xsrv.jp
 .xstarsnews.com
 .xstt5.com
 .xtrasize.pl
